@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 
-START_T=1000000000000.0
+#START_T=1000000000000.0
+START_T=1088542150000.0
 STEP=10000.0
-BLOCK_NUM=2
+#BLOCK_NUM=2
+BLOCK_NUM=8854217
 
 echo "=== ЗАПУСК АВТОМАТИЧЕСКОГО КОНВЕЙЕРА ZETA-STRESS ==="
 
