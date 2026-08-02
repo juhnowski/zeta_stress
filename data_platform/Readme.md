@@ -138,3 +138,44 @@ Model  State   Temp Mode MfgDate
 CVPM05 Optimal 22C  -    2021/11/26 
 ------------------------------------
 ```
+
+# Текст для README.md / Описания датасета
+```markdown
+# High-Precision Nontrivial Zeros of the Riemann Zeta Function (t ≈ 10^12)
+
+## Overview
+This repository contains a high-density, continuous dataset of nontrivial zeros of the Riemann zeta function computed at ultra-high height ($t \ge 10^{12}$). The data is intended for statistical research in number theory, spectral analysis of the zeta function, and verification of Random Matrix Theory (RMT) models.
+
+## Dataset Specifications
+- **Height Interval:** $t \in [10^{12}, 10^{12} + \Delta]$
+- **Total Elements:** 254,748,753,874 (and growing)
+- **Data Structure:** Flat binary file containing a continuous array of 64-bit Floating-Point numbers (`double`, IEEE 754), ordered chronologically by strict monotonic increase.
+- **Element Size:** 8 bytes per zero.
+
+## Methodology & Validation
+The dataset was computed using a performance-optimized C pipeline deployed on a 64-core AMD EPYC platform under NixOS. 
+- **Core Engine:** Hardy's $Z$-function computed via localized Taylor series expansions and 12-iteration micro-bisection for zero-crossing localization.
+- **I/O Subsystem:** Shared-Nothing direct pipeline streaming to a raw SAS SSD RAID-0 array to eliminate filesystem jitter.
+- **Validation:** 100% of the stream is audited by an independent `ZetaValidator` routine, confirming **0 duplicates** and **0 monotonicity violations** ($\gamma_{n+1} > \gamma_n$).
+```
+
+# Вот лучшие бесплатные платформы, где вы можете надежно хранить и публиковать терабайтные бинарные массивы:
+## 1. Zenodo (Рекомендуется для науки)
+Это ведущий европейский репозиторий для научных данных, созданный под эгидой CERN (ЦЕРН) и программы OpenAIRE.
+- **Лимиты**: Полностью бесплатно до 50 Гб на один датасет. Количество датасетов не ограничено, то есть вы можете выкладывать блоки по отдельности (например, по 10–20 Гб). Если проект разрастется, через официальную поддержку можно бесплатно запросить расширение лимита до нескольких терабайт.
+- **Плюсы**: Каждой публикации автоматически присваивается официальный цифровой идентификатор DOI (Digital Object Identifier). Любой математик в мире, который будет использовать ваши триллионные нули для анализа, сможет официально цитировать вашу работу в научных статьях.Срок хранения: Пожизненное (гарантировано инфраструктурой ЦЕРН на десятилетия вперед).
+
+## 2. Harvard Dataverse
+Открытый исследовательский репозиторий, поддерживаемый Гарвардским университетом.
+- **Лимиты**: Бесплатно до 1 Тб на весь проект (с лимитом до 2.5 Гб на один файл, поэтому бинарные хвосты придется нарезать при выгрузке).
+- **Плюсы**: Идеальная индексация в академических поисковиках (Google Scholar, ИНИОН и др.), строгий контроль версий данных и также выдача DOI.
+
+## 3. Hugging Face Datasets
+Изначально платформа создавалась для ИИ, но сейчас она превратилась в крупнейший бесплатный хаб для любых Big Data датасетов.
+- **Лимиты**: Лимиты на объем репозитория фактически отсутствуют (можно хранить сотни гигабайт и терабайты абсолютно бесплатно).
+-**Плюсы**: Данные загружаются через обычный git или git-lfs (Large File Storage), что невероятно удобно автоматизировать прямо из вашей NixOS через скрипты.
+
+## 4. Kaggle Datasets
+Платформа для анализа данных и соревнований от Google.
+- **Лимиты**: Бесплатно до 100 Гб на один датасет (суммарный объем профиля может быть гораздо больше).
+- **Плюсы**: Встроенная мощная облачная Jupyter-среда. Другие математики смогут анализировать ваши нули (строить графики распределений, проверять статистику) прямо в браузере, не скачивая гигабайты к себе на ПК.
