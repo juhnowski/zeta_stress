@@ -272,13 +272,11 @@ nix-shell -p gocryptfs --run "gocryptfs -init /dev/shm/.vault_cipher && gocryptf
 cd /mnt/secure_work
 
 NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages_13_0.cudatoolkit gcc --run \
-  "nvcc -O3 -arch=sm_80 -cudart static -Xcompiler -fopenmp -L/run/opengl-driver/lib -Xlinker -rpath=/run/opengl-driver/lib /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu -o /root/zeta_stress_cuda"
+  "nvcc -O3 -arch=sm_80 -cudart static -Xcompiler -fopenmp -lpthread -L/run/opengl-driver/lib -Xlinker -rpath=/run/opengl-driver/lib /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu -o /root/zeta_stress_cuda"
+
 
 cd /root && nix-shell -p tmux --run "tmux new -s zeta_cuda"
 nix-shell -p tmux --run "tmux attach -t zeta_cuda"
-
-NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages_12_8.cudatoolkit gcc --run \
-  "nvcc -O3 -arch=sm_80 -cudart static -Xcompiler -fopenmp -L/run/opengl-driver/lib -Xlinker -rpath=/run/opengl-driver/lib /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu -o /root/zeta_stress_cuda"
 
 ```
 
@@ -287,4 +285,21 @@ NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages_12_8.cudatoolkit gcc --run \
 umount /mnt/secure_work
 umount /dev/shm/.vault_cipher
 rm -rf /dev/shm/.vault_cipher /mnt/secure_work
+```
+
+Нагрузка на диск /dev/sdb в реальном времени (МБ/с и %util)
+```bash
+nix-shell -p sysstat --run "iostat -xm /dev/sdb 1 3"
+```
+
+Снимок утилизации GPU, скорости диска и лога блоков
+```bash
+nvidia-smi --query-gpu=index,name,utilization.gpu,utilization.memory,memory.used,power.draw,temperature.gpu --format=csv
+echo "=== Последние 3 макро-блока (скорость GPU vs Disk I/O) ==="
+tail -n 3 /root/riemann_chunks_summary.csv
+```
+
+Посмотреть точное время GPU vs Disk I/O в логе tmux:
+```bash
+nix-shell -p tmux --run "tmux capture-pane -pt zeta_cuda | tail -n 5"
 ```
