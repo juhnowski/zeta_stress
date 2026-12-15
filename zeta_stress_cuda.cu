@@ -1,5 +1,7 @@
 // /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -299,7 +301,7 @@ exit_code = 2;
 break;
 }
 // Формируем единый буфер для фоновой записи
-double batch_buffer = (double)malloc(size_in_bytes);
+double *batch_buffer = (double*)malloc(size_in_bytes);
 memcpy(batch_buffer, h_zeros_pinned[0], h_counts[0] * sizeof(double));
 uint64_t pos = h_counts[0];
 if (has_seam_zero) {
