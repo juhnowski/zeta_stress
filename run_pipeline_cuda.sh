@@ -1,30 +1,21 @@
-# /home/ilya/zeta-stress/run_pipeline.sh
+# /root/run_pipeline_cuda.sh
 #!/usr/bin/env bash
+export LC_NUMERIC=C
 
-START_T=1360000000000.0  # Точка стыка без дыр с 229-м сервером
-STEP=200000.0            # 20x шаг под 640M сэмплов (плотность сетки 1-в-1)
-BLOCK_NUM=36000001       # Начальный номер макро-блока на 233-м сервере
+CSV_FILE="/root/riemann_chunks_summary.csv"
+STEP="2000000.0" # 10x шаг под 6.4 млрд сэмплов (плотность сетки 1-в-1)
 
-echo "=== ЗАПУСК CUDA-КОНВЕЙЕРА ZETA-STRESS (2x NVIDIA A100) ==="
+if [ -f "$CSV_FILE" ] && [ -s "$CSV_FILE" ]; then
+    LAST_LINE=$(tail -n 1 "$CSV_FILE")
+    LAST_BLOCK=$(echo "$LAST_LINE" | cut -d';' -f1)
+    START_T=$(echo "$LAST_LINE" | cut -d';' -f3)
+    BLOCK_NUM=$((LAST_BLOCK + 1))
+else
+    START_T="1360000000000.0"
+    BLOCK_NUM=36000001
+fi
 
-while true; do
-    END_T=$(awk -v start="$START_T" -v step="$STEP" 'BEGIN {printf "%.1f", start + step}')
-    
-    echo -e "\n[$(date +%T)] >>> Расчет Макро-блока №${BLOCK_NUM} (Интервал: $START_T — $END_T) ..."
-    
-    ./zeta_stress_cuda "$BLOCK_NUM" "$START_T" "$END_T"
-    STATUS=$?
-    
-    if [ $STATUS -eq 2 ]; then
-        echo "[СТОП] Достигнут жесткий лимит 16.69 ТБ на /dev/sdb. Пайплайн завершен."
-        break
-    fi
-    
-    if [ $STATUS -ne 0 ]; then
-        echo "[ОШИБКА] Сбой выполнения на Макро-блоке №${BLOCK_NUM}."
-        break
-    fi
-    
-    START_T=$END_T
-    BLOCK_NUM=$((BLOCK_NUM + 1))
-done
+echo "=== ЗАПУСК PERSISTENT CUDA-КОНВЕЙЕРА ZETA-STRESS v7.0 (2x A100) ==="
+echo "Авто-продолжение с Блока #${BLOCK_NUM}, T = ${START_T}"
+
+./zeta_stress_cuda "$BLOCK_NUM" "$START_T" "$STEP"

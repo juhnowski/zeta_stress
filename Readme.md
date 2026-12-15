@@ -271,6 +271,15 @@ mount -t tmpfs -o size=8G,mode=0700 tmpfs /dev/shm/.vault_cipher
 nix-shell -p gocryptfs --run "gocryptfs -init /dev/shm/.vault_cipher && gocryptfs /dev/shm/.vault_cipher /mnt/secure_work"
 cd /mnt/secure_work
 
+NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages_13_0.cudatoolkit gcc --run \
+  "nvcc -O3 -arch=sm_80 -cudart static -Xcompiler -fopenmp -L/run/opengl-driver/lib -Xlinker -rpath=/run/opengl-driver/lib /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu -o /root/zeta_stress_cuda"
+
+cd /root && nix-shell -p tmux --run "tmux new -s zeta_cuda"
+nix-shell -p tmux --run "tmux attach -t zeta_cuda"
+
+NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages_12_8.cudatoolkit gcc --run \
+  "nvcc -O3 -arch=sm_80 -cudart static -Xcompiler -fopenmp -L/run/opengl-driver/lib -Xlinker -rpath=/run/opengl-driver/lib /mnt/secure_work/zeta_stress/zeta_stress_cuda.cu -o /root/zeta_stress_cuda"
+
 ```
 
 заблокировать и полностью стереть из памяти после работы:
