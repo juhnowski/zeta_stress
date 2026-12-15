@@ -209,3 +209,38 @@ BLOCK_NUM=8854217        # Номер следующего по порядку �
 ```bash
 sudo ./split_and_compress_next.sh
 ```
+
+# 15.12.2026
+Решил продолжить вычисления
+значение
+```bash
+[root@nixos:/home/ilya/zeta-stress]# tail -n 1 /home/ilya/zeta-stress/riemann_chunks_summary.csv
+11786582;1117865800000.0;1117865810000.0;28960;2716379978632
+```
+Сделайте резервную копию указателя (на случай непредвиденного сбоя):
+```bash
+cp /home/ilya/zeta-stress/riemann_block_pointer.txt /home/ilya/zeta-stress/riemann_block_pointer.txt.bak
+```
+звауск
+```bash
+cd /home/ilya/zeta-stress
+nix-shell -p tmux --run "tmux new -s zeta"
+./run_pipeline.sh
+```
+вернуться к сессии
+```bash
+nix-shell -p tmux --run "tmux attach -t zeta"
+```
+запустил
+```bash
+[root@nixos:/home/ilya/zeta-stress]# ./check_progress.sh
+=== МОНИТОРИНГ ПРОГРЕССА СХД ZETA-STRESS ===
+Вычислено нулей дзета-функции:  339558324680
+./check_progress.sh: строка 42: printf: 2529.91: недопустимое число
+Записано данных на RAID-0:      2529,00 Гб из 8100,00 Гб
+./check_progress.sh: строка 43: printf: 5570.09: недопустимое число
+Осталось свободного места:     5570,00 Гб
+Текущий прогресс проекта:       31.2334%
+[============>...........................]
+============================================
+```

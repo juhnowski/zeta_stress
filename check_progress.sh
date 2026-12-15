@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export LC_NUMERIC=C
 
 # Путь к файлу-указателю смещения
 POINTER_FILE="riemann_block_pointer.txt"
