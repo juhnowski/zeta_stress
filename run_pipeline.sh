@@ -15,6 +15,11 @@ while true; do
     ./zeta_stress "$BLOCK_NUM" "$START_T" "$END_T"
     STATUS=$?
     
+    if [ "$BLOCK_NUM" -ge 36000001 ]; then
+        echo "[ФИНИШ] Достигнута точка стыка с сервером .233 (Блок 36000000)."
+        break
+    fi
+
     if [ $STATUS -eq 2 ]; then
         echo "[СТОП] Достигнут жесткий лимит 8.1 Тб на RAID-0. Пайплайн завершен."
         break

@@ -244,3 +244,38 @@ nix-shell -p tmux --run "tmux attach -t zeta"
 [============>...........................]
 ============================================
 ```
+
+Добавил остановку
+```bash
+if [ "$BLOCK_NUM" -ge 36000001 ]; then
+    echo "[ФИНИШ] Достигнута точка стыка с сервером .233 (Блок 36000000)."
+    break
+fi
+```
+
+# Для второго сервера
+```bash
+START_T=1360000000000.0  # Точная точка стыка (1.36e12)
+STEP=10000.0
+BLOCK_NUM=36000001       # Сквозной номер блока
+```
+компиляция
+```bash
+NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages.cudatoolkit gcc --run \
+  "nvcc -O3 -arch=sm_80 -Xcompiler -fopenmp zeta_stress_cuda.cu -o zeta_stress_cuda"
+```
+Чтобы создать зашифрованную файловую систему целиком в оперативной памяти
+```bash
+mkdir -p /dev/shm/.vault_cipher /mnt/secure_work
+mount -t tmpfs -o size=8G,mode=0700 tmpfs /dev/shm/.vault_cipher
+nix-shell -p gocryptfs --run "gocryptfs -init /dev/shm/.vault_cipher && gocryptfs /dev/shm/.vault_cipher /mnt/secure_work"
+cd /mnt/secure_work
+
+```
+
+заблокировать и полностью стереть из памяти после работы:
+```bash
+umount /mnt/secure_work
+umount /dev/shm/.vault_cipher
+rm -rf /dev/shm/.vault_cipher /mnt/secure_work
+```
