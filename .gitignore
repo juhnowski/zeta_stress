@@ -17,3 +17,7 @@ influx_data/
 .nix-profile/
 result
 result-*
+zeta_stress_cuda
+zeta_v71.log
+riemann_block_pointer.txt
+riemann_chunks_summary.csv

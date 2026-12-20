@@ -1,4 +1,4 @@
-# /root/run_pipeline_cuda.sh
+# run_pipeline_cuda.sh
 #!/usr/bin/env bash
 export LC_NUMERIC=C
 

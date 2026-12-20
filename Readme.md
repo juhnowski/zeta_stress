@@ -311,3 +311,35 @@ nix-shell -p tmux --run "tmux capture-pane -pt zeta_cuda | tail -n 5"
 - Целостность метаданных: riemann_block_pointer.txt побайтово совпадает с последней строкой riemann_chunks_summary.csv (36349117).
 
 Постоянный, неизменяемый путь к 15.3 ТБ массиву с 2.086 триллиона нулей:
+
+20.12.2026
+Построение
+```bash
+NIXPKGS_ALLOW_UNFREE=1 nix-shell -p cudaPackages.cudatoolkit gcc --run '
+  nvcc -O3 -arch=sm_80 -Xcompiler "-fopenmp" zeta_stress_cuda.cu -o zeta_stress_cuda
+'
+```
+
+
+
+```bash
+nix-shell -p tmux --run '
+  TMPDIR=/tmp tmux new-session -d -s zeta_v71 "
+    LD_LIBRARY_PATH=\"/run/opengl-driver/lib:\$LD_LIBRARY_PATH\" \
+    ./zeta_stress_cuda 499999833444 999999666888000000 2000000 2>&1 | tee -a zeta_v71.log
+  "
+  tmux set-option -t zeta_v71 remain-on-exit on
+'
+```
+Присоедениться
+```bash
+nix-shell -p tmux --run "tmux attach -t zeta_v71"
+```
+Прогресс в логе
+```bash
+tail -f zeta_v71.log
+```
+Быстрый расчёт процента заполнения диска
+```bash
+awk '{printf "Записано: %.2f ТБ / 16.80 ТБ (%.2f%%)\n", $1/1e12, ($1/16799350000000)*100}' riemann_block_pointer.txt
+```
