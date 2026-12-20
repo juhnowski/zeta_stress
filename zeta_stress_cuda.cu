@@ -19,7 +19,7 @@
 #define CSV_FILE     "riemann_chunks_summary.csv"
 
 // 16.69 ТБ (запас ~109 ГБ от физического размера /dev/sdb = 16799395479552 байт)
-const uint64_t MAX_DEVICE_LIMIT_BYTES = 16690000000000ULL;
+const uint64_t MAX_DEVICE_LIMIT_BYTES = 16799350000000ULL;
 
 // 6.4 млрд сэмплов на батч (в 10x больше v6.1 -> при STEP=2000000.0 шаг сетки идентичен)
 const uint64_t TOTAL_SAMPLES = 6400000000ULL;
